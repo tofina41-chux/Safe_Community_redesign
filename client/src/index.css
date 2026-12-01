@@ -1,0 +1,25 @@
+@import "tailwindcss";
+
+/*
+  PROVISIONAL design tokens.
+  These are NOT official Safe Community Kenya brand colours. They follow the agreed
+  direction (sky blue primary, green secondary, red/orange sparingly) and must be
+  replaced once the organisation supplies its brand guidelines.
+*/
+@theme {
+  --color-brand-primary-50: #f0f9ff;
+  --color-brand-primary-100: #e0f2fe;
+  --color-brand-primary-500: #0ea5e9;
+  --color-brand-primary-600: #0284c7;
+  --color-brand-primary-700: #0369a1;
+  --color-brand-secondary-500: #22c55e;
+  --color-brand-secondary-700: #15803d;
+  --color-brand-accent-red: #dc2626;
+  --color-brand-accent-orange: #f97316;
+}
+
+body {
+  margin: 0;
+  color: #0f172a;
+  background-color: #ffffff;
+}

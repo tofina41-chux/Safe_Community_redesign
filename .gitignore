@@ -1,0 +1,36 @@
+# Dependencies
+node_modules/
+
+# Environment files (keep the .example templates)
+.env
+.env.*
+!.env.example
+
+# Build output
+client/dist/
+dist/
+build/
+coverage/
+
+# Uploads (user-submitted media must never be committed; keep the folder itself)
+server/src/uploads/*
+!server/src/uploads/.gitkeep
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor files
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# Misc generated / sensitive
+*.pem
+*.key
+*.tsbuildinfo

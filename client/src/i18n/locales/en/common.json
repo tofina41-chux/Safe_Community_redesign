@@ -1,0 +1,26 @@
+{
+  "orgName": "Safe Community Kenya",
+  "skipToContent": "Skip to main content",
+  "menu": { "open": "Open menu", "close": "Close menu", "label": "Main navigation" },
+  "nav": {
+    "home": "Home",
+    "about": "About Us",
+    "programmes": "Programmes",
+    "impact": "Impact",
+    "gallery": "Gallery",
+    "news": "News",
+    "getInvolved": "Get Involved",
+    "donate": "Donate",
+    "contact": "Contact Us"
+  },
+  "footer": {
+    "explore": "Explore",
+    "contactDetails": "Contact details will be added once confirmed by the organisation.",
+    "underDevelopment": "This website is under development."
+  },
+  "placeholder": {
+    "notice": "This page is a layout placeholder. Content will be supplied and approved by Safe Community Kenya.",
+    "planned": "Planned sections"
+  },
+  "notFound": { "title": "Page not found", "body": "The page you are looking for does not exist.", "back": "Back to home" }
+}

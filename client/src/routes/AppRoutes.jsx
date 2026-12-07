@@ -1,5 +1,6 @@
 import { Routes, Route, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import ProgrammesAdmin from '../admin/pages/ProgrammesAdmin.jsx';
 import Layout from '../components/layout/Layout.jsx';
 import Home from '../pages/Home/Home.jsx';
 import About from '../pages/About/About.jsx';
@@ -10,6 +11,13 @@ import News from '../pages/News/News.jsx';
 import GetInvolved from '../pages/GetInvolved/GetInvolved.jsx';
 import Donate from '../pages/Donate/Donate.jsx';
 import Contact from '../pages/Contact/Contact.jsx';
+import AdminLayout from '../admin/layouts/AdminLayout.jsx';
+import Dashboard from '../admin/pages/Dashboard.jsx';
+import NewsAdmin from '../admin/pages/News.jsx';
+import MediaLibrary from '../admin/pages/MediaLibrary.jsx';
+import GalleryAdmin from '../admin/pages/GalleryAdmin.jsx';
+import ImpactAdmin from '../admin/pages/ImpactAdmin.jsx';
+import EventsAdmin from '../admin/pages/EventsAdmin.jsx';
 
 function NotFound() {
   const { t } = useTranslation();
@@ -24,10 +32,19 @@ function NotFound() {
   );
 }
 
-// The admin dashboard route is intentionally absent until its phase is approved.
+
 export default function AppRoutes() {
   return (
     <Routes>
+      <Route path="/admin" element={<AdminLayout />}>
+      <Route index element={<Dashboard />} />
+      <Route path="news" element={<NewsAdmin />} />
+      <Route path="media" element={<MediaLibrary />} />
+      <Route path="gallery" element={<GalleryAdmin />} />
+      <Route path="programmes" element={<ProgrammesAdmin />} />
+      <Route path="impact" element={<ImpactAdmin />} />
+      <Route path="events" element={<EventsAdmin />} />
+      </Route>
       <Route element={<Layout />}>
         <Route path="/" element={<Home />} />
         <Route path="/about" element={<About />} />

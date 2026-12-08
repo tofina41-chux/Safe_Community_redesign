@@ -18,6 +18,13 @@ import MediaLibrary from '../admin/pages/MediaLibrary.jsx';
 import GalleryAdmin from '../admin/pages/GalleryAdmin.jsx';
 import ImpactAdmin from '../admin/pages/ImpactAdmin.jsx';
 import EventsAdmin from '../admin/pages/EventsAdmin.jsx';
+import PeopleAdmin from '../admin/pages/PeopleAdmin.jsx';
+import ReportsAdmin from '../admin/pages/ReportsAdmin.jsx';
+import DonationsAdmin from '../admin/pages/DonationsAdmin.jsx';
+import TranslationsAdmin from '../admin/pages/TranslationsAdmin.jsx';
+import WebsiteSettingsAdmin from '../admin/pages/WebsiteSettingsAdmin.jsx';
+
+
 
 function NotFound() {
   const { t } = useTranslation();
@@ -44,6 +51,11 @@ export default function AppRoutes() {
       <Route path="programmes" element={<ProgrammesAdmin />} />
       <Route path="impact" element={<ImpactAdmin />} />
       <Route path="events" element={<EventsAdmin />} />
+      <Route path="people" element={<PeopleAdmin />} />
+      <Route path="reports" element={<ReportsAdmin />} />
+      <Route path="donations" element={<DonationsAdmin />} />
+      <Route path="translations" element={<TranslationsAdmin />} />
+      <Route path="settings" element={<WebsiteSettingsAdmin />} />
       </Route>
       <Route element={<Layout />}>
         <Route path="/" element={<Home />} />

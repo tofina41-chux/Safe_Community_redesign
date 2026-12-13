@@ -23,6 +23,11 @@ import ReportsAdmin from '../admin/pages/ReportsAdmin.jsx';
 import DonationsAdmin from '../admin/pages/DonationsAdmin.jsx';
 import TranslationsAdmin from '../admin/pages/TranslationsAdmin.jsx';
 import WebsiteSettingsAdmin from '../admin/pages/WebsiteSettingsAdmin.jsx';
+import AdminLogin from '../pages/AdminLogin.jsx';
+import ProtectedRoute from './ProtectedRoute.jsx';
+import ForgotPassword from '../pages/ForgotPassword.jsx';
+import ResetPassword from '../pages/ResetPassword.jsx';
+import NewsEditor from '../admin/pages/NewsEditor.jsx';
 
 
 
@@ -40,23 +45,33 @@ function NotFound() {
 }
 
 
+
 export default function AppRoutes() {
   return (
     <Routes>
-      <Route path="/admin" element={<AdminLayout />}>
-      <Route index element={<Dashboard />} />
-      <Route path="news" element={<NewsAdmin />} />
-      <Route path="media" element={<MediaLibrary />} />
-      <Route path="gallery" element={<GalleryAdmin />} />
-      <Route path="programmes" element={<ProgrammesAdmin />} />
-      <Route path="impact" element={<ImpactAdmin />} />
-      <Route path="events" element={<EventsAdmin />} />
-      <Route path="people" element={<PeopleAdmin />} />
-      <Route path="reports" element={<ReportsAdmin />} />
-      <Route path="donations" element={<DonationsAdmin />} />
-      <Route path="translations" element={<TranslationsAdmin />} />
-      <Route path="settings" element={<WebsiteSettingsAdmin />} />
+      <Route path="/admin/login" element={<AdminLogin />} />
+      <Route path="/admin/forgot-password" element={<ForgotPassword />} />
+<Route path="/admin/reset-password" element={<ResetPassword />} />
+
+      <Route element={<ProtectedRoute />}>
+        <Route path="/admin" element={<AdminLayout />}>
+          <Route index element={<Dashboard />} />
+          <Route path="news" element={<NewsAdmin />} />
+          <Route path="media" element={<MediaLibrary />} />
+          <Route path="gallery" element={<GalleryAdmin />} />
+          <Route path="programmes" element={<ProgrammesAdmin />} />
+          <Route path="impact" element={<ImpactAdmin />} />
+          <Route path="events" element={<EventsAdmin />} />
+          <Route path="people" element={<PeopleAdmin />} />
+          <Route path="reports" element={<ReportsAdmin />} />
+          <Route path="donations" element={<DonationsAdmin />} />
+          <Route path="translations" element={<TranslationsAdmin />} />
+          <Route path="settings" element={<WebsiteSettingsAdmin />} />
+          <Route path="news/new" element={<NewsEditor />} />
+<Route path="news/:id/edit" element={<NewsEditor />} />
+        </Route>
       </Route>
+
       <Route element={<Layout />}>
         <Route path="/" element={<Home />} />
         <Route path="/about" element={<About />} />

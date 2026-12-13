@@ -1,8 +1,9 @@
 
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   FileText,
   Images,
-  Eye,
   Users,
   Plus,
   ArrowUpRight,
@@ -13,62 +14,10 @@ import {
   CalendarDays,
   ChartNoAxesCombined,
   MoreHorizontal,
+  RefreshCw,
 } from 'lucide-react';
 
-const stats = [
-  {
-    label: 'Published Articles',
-    value: '24',
-    change: 'Content published',
-    icon: FileText,
-    color: 'blue',
-  },
-  {
-    label: 'Media Files',
-    value: '186',
-    change: 'Images and videos',
-    icon: Images,
-    color: 'green',
-  },
-  {
-    label: 'Website Visits',
-    value: '2,840',
-    change: 'Illustrative data',
-    icon: Eye,
-    color: 'orange',
-  },
-  {
-    label: 'Programmes',
-    value: '08',
-    change: 'Programme records',
-    icon: Users,
-    color: 'purple',
-  },
-];
-
-const activities = [
-  {
-    icon: Newspaper,
-    title: 'New article published',
-    description: 'Community development update',
-    time: 'Recently',
-    color: 'blue',
-  },
-  {
-    icon: ImagePlus,
-    title: 'Media library updated',
-    description: 'New activity photographs added',
-    time: 'Recently',
-    color: 'green',
-  },
-  {
-    icon: CalendarDays,
-    title: 'Programme information updated',
-    description: 'Programme details revised',
-    time: 'Recently',
-    color: 'orange',
-  },
-];
+import { getDashboardData } from '../../services/dashboardService.js';
 
 const quickActions = [
   {
@@ -94,25 +43,106 @@ const quickActions = [
   },
 ];
 
+const formatTime = (date) => {
+  const value = new Date(date);
+
+  if (Number.isNaN(value.getTime())) return 'Recently';
+
+  return value.toLocaleString(undefined, {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+  });
+};
+
+const activityIcon = (action) => {
+  const value = action.toLowerCase();
+
+  if (value.includes('media') || value.includes('upload')) return ImagePlus;
+  if (value.includes('programme')) return ChartNoAxesCombined;
+  if (value.includes('event')) return CalendarDays;
+
+  return Newspaper;
+};
+
 export default function Dashboard() {
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  const loadDashboard = async () => {
+    setLoading(true);
+    setError('');
+
+    try {
+      const result = await getDashboardData();
+      setData(result);
+    } catch (err) {
+      console.error('Dashboard loading failed:', err);
+      setError('Unable to load dashboard information. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadDashboard();
+  }, []);
+
+  const stats = [
+    {
+      label: 'Published Articles',
+      value: data?.stats.articles,
+      change: 'Published news and stories',
+      icon: FileText,
+      color: 'blue',
+    },
+    {
+      label: 'Media Files',
+      value: data?.stats.media,
+      change: 'Uploaded media records',
+      icon: Images,
+      color: 'green',
+    },
+    {
+      label: 'Programmes',
+      value: data?.stats.programmes,
+      change: 'Programme records',
+      icon: Users,
+      color: 'orange',
+    },
+  ];
+
   return (
     <div className="admin-dashboard">
 
       <section className="admin-welcome">
         <div>
           <span className="admin-eyebrow">ADMINISTRATION OVERVIEW</span>
-          <h1>Good morning, Administrator 👋</h1>
+          <h1>Welcome back, Administrator</h1>
           <p>
-            Welcome to your workspace. Here's what's happening
-            across your organisation's website.
+            Here's what's happening across your organisation's website.
           </p>
         </div>
 
-        <a href="/admin/news" className="admin-primary-button">
+        <Link to="/admin/news" className="admin-primary-button">
           <Plus size={18} />
           Create new post
-        </a>
+        </Link>
       </section>
+
+      {error && (
+        <div role="alert" className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+          <p>{error}</p>
+          <button
+            type="button"
+            onClick={loadDashboard}
+            className="mt-2 inline-flex items-center gap-2 font-semibold"
+          >
+            <RefreshCw size={15} />
+            Try again
+          </button>
+        </div>
+      )}
 
       <section className="admin-stats-grid">
         {stats.map((stat) => {
@@ -127,7 +157,10 @@ export default function Dashboard() {
                 <MoreHorizontal size={20} className="admin-muted-icon" />
               </div>
 
-              <div className="admin-stat-value">{stat.value}</div>
+              <div className="admin-stat-value">
+                {loading ? '...' : stat.value ?? 0}
+              </div>
+
               <div className="admin-stat-label">{stat.label}</div>
               <span className="admin-stat-note">{stat.change}</span>
             </article>
@@ -143,33 +176,45 @@ export default function Dashboard() {
               <h2>Recent activity</h2>
               <p>Latest updates in your workspace</p>
             </div>
-            <button type="button" className="admin-text-button">
+            <Link to="/admin" className="admin-text-button">
               View all <ArrowRight size={15} />
-            </button>
+            </Link>
           </div>
 
           <div className="admin-activity-list">
-            {activities.map((activity, index) => {
-              const Icon = activity.icon;
+            {loading ? (
+              <p className="p-4 text-sm text-slate-500">
+                Loading recent activity...
+              </p>
+            ) : data?.activities.length ? (
+              data.activities.map((activity) => {
+                const Icon = activityIcon(activity.action);
 
-              return (
-                <div className="admin-activity-item" key={index}>
-                  <div className={`admin-activity-icon ${activity.color}`}>
-                    <Icon size={19} />
+                return (
+                  <div className="admin-activity-item" key={activity.id}>
+                    <div className="admin-activity-icon blue">
+                      <Icon size={19} />
+                    </div>
+
+                    <div className="admin-activity-details">
+                      <strong>{activity.action}</strong>
+                      <span>
+                        {activity.entity_type || 'Website update'} · {activity.userName}
+                      </span>
+                    </div>
+
+                    <span className="admin-activity-time">
+                      <Clock3 size={13} />
+                      {formatTime(activity.created_at)}
+                    </span>
                   </div>
-
-                  <div className="admin-activity-details">
-                    <strong>{activity.title}</strong>
-                    <span>{activity.description}</span>
-                  </div>
-
-                  <span className="admin-activity-time">
-                    <Clock3 size={13} />
-                    {activity.time}
-                  </span>
-                </div>
-              );
-            })}
+                );
+              })
+            ) : (
+              <p className="p-4 text-sm text-slate-500">
+                No activity has been recorded yet.
+              </p>
+            )}
           </div>
         </div>
 
@@ -186,8 +231,8 @@ export default function Dashboard() {
               const Icon = action.icon;
 
               return (
-                <a
-                  href={action.path}
+                <Link
+                  to={action.path}
                   className="admin-quick-action"
                   key={action.title}
                 >
@@ -201,7 +246,7 @@ export default function Dashboard() {
                   </div>
 
                   <ArrowUpRight size={17} className="admin-muted-icon" />
-                </a>
+                </Link>
               );
             })}
           </div>
@@ -222,10 +267,10 @@ export default function Dashboard() {
           </div>
 
           <div>
-            <strong>Your content workspace is taking shape</strong>
+            <strong>Your content workspace</strong>
             <p>
-              Soon you'll manage articles, images, videos, programmes,
-              reports and organisational updates directly from here.
+              Manage articles, images, videos, programmes, reports
+              and organisational updates from your administration dashboard.
             </p>
           </div>
         </div>

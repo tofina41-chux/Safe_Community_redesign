@@ -12,6 +12,7 @@
     "start": "npm start --prefix server"
   },
   "devDependencies": {
-    "concurrently": "^10.0.7"
+    "concurrently": "^10.0.7",
+    "supabase": "^3.6.0"
   }
 }

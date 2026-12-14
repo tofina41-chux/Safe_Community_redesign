@@ -152,6 +152,92 @@ export async function getMediaUrl(media, expiresIn = 3600) {
   return data.signedUrl;
 }
 
+
+/**
+ * Retrieve a publicly published media asset by ID.
+ * Only assets in the public bucket with public visibility are returned.
+ */
+export async function getPublicMediaById(mediaId) {
+  if (!mediaId) return null;
+
+  const { data: media, error } = await supabase
+    .from('media_assets')
+    .select(`
+      id,
+      storage_bucket,
+      storage_path,
+      mime_type,
+      media_type,
+      alt_text,
+      caption,
+      visibility
+    `)
+    .eq('id', mediaId)
+    .eq('visibility', 'public')
+    .eq('storage_bucket', PUBLIC_BUCKET)
+    .maybeSingle();
+
+  if (error) {
+    throw new Error(
+      error.message || 'Unable to retrieve published media.'
+    );
+  }
+
+  if (!media) return null;
+
+  const { data } = supabase.storage
+    .from(PUBLIC_BUCKET)
+    .getPublicUrl(media.storage_path);
+
+  return {
+    ...media,
+    public_url: data.publicUrl,
+  };
+}
+
+
+/**
+ * Retrieve all publicly published images and videos for the website gallery.
+ * Private and staged media are never returned.
+ */
+export async function getPublicGalleryMedia() {
+  const { data: mediaItems, error } = await supabase
+    .from('media_assets')
+    .select(`
+      id,
+      file_name,
+      storage_bucket,
+      storage_path,
+      mime_type,
+      media_type,
+      alt_text,
+      caption,
+      visibility,
+      created_at
+    `)
+    .eq('visibility', 'public')
+    .eq('storage_bucket', PUBLIC_BUCKET)
+    .in('media_type', ['image', 'video'])
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    throw new Error(
+      error.message || 'Unable to load published gallery media.'
+    );
+  }
+
+  return (mediaItems ?? []).map((media) => {
+    const { data } = supabase.storage
+      .from(PUBLIC_BUCKET)
+      .getPublicUrl(media.storage_path);
+
+    return {
+      ...media,
+      public_url: data.publicUrl,
+    };
+  });
+}
+
 /**
  * Publish a private media file.
  * Restricted to editors and administrators.

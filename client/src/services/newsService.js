@@ -42,6 +42,24 @@ export async function getNewsArticle(id) {
   return data;
 }
 
+
+/**
+ * Public website: retrieve published articles only.
+ * Never expose drafts, articles under review or archived content.
+ */
+export async function getPublishedNewsArticles() {
+  const { data, error } = await supabase
+    .from('news_posts')
+    .select(ARTICLE_FIELDS)
+    .eq('status', 'published')
+    .not('published_at', 'is', null)
+    .order('published_at', { ascending: false });
+
+  handleError(error, 'Unable to load published articles.');
+  return data ?? [];
+}
+
+
 // Always create as draft first because of the contributor INSERT policy.
 export async function createNewsArticle(article) {
   const {

@@ -1,25 +1,432 @@
+
 @import "tailwindcss";
 
 /*
-  PROVISIONAL design tokens.
-  These are NOT official Safe Community Kenya brand colours. They follow the agreed
-  direction (sky blue primary, green secondary, red/orange sparingly) and must be
-  replaced once the organisation supplies its brand guidelines.
+  SAFE COMMUNITY KENYA
+  Shared public website and admin design foundation.
+
+  Visual direction:
+  Modern African Editorial
+  Human-centred storytelling
+  Bold and vibrant social impact
+
+  Brand colour proportions:
+  Sky blue: 50%
+  Green: 40%
+  Orange: 5%
+  Red: 5%
 */
+
 @theme {
-  --color-brand-primary-50: #f0f9ff;
-  --color-brand-primary-100: #e0f2fe;
-  --color-brand-primary-500: #0ea5e9;
-  --color-brand-primary-600: #0284c7;
-  --color-brand-primary-700: #0369a1;
-  --color-brand-secondary-500: #22c55e;
-  --color-brand-secondary-700: #15803d;
-  --color-brand-accent-red: #dc2626;
-  --color-brand-accent-orange: #f97316;
+  /* PRIMARY BRAND — SKY BLUE */
+
+  --color-brand-primary-50: #eff8fd;
+  --color-brand-primary-100: #dceffa;
+  --color-brand-primary-200: #b9def4;
+  --color-brand-primary-300: #86c6eb;
+  --color-brand-primary-400: #4aabdc;
+  --color-brand-primary-500: #168bcb;
+  --color-brand-primary-600: #0874b1;
+  --color-brand-primary-700: #086092;
+  --color-brand-primary-800: #0b5078;
+  --color-brand-primary-900: #104363;
+
+  /* SECONDARY BRAND — GREEN */
+
+  --color-brand-secondary-50: #eff9f2;
+  --color-brand-secondary-100: #d9f0df;
+  --color-brand-secondary-200: #b7e3c4;
+  --color-brand-secondary-300: #87d09f;
+  --color-brand-secondary-400: #50b875;
+  --color-brand-secondary-500: #26965a;
+  --color-brand-secondary-600: #1c7948;
+  --color-brand-secondary-700: #19613c;
+  --color-brand-secondary-800: #174d32;
+  --color-brand-secondary-900: #143f2b;
+
+  /* ACCENT BRAND — ORANGE */
+
+  --color-brand-accent-orange: #f39a32;
+  --color-brand-accent-orange-light: #fff3e3;
+  --color-brand-accent-orange-dark: #c87919;
+
+  /* ACCENT BRAND — RED */
+
+  --color-brand-accent-red: #d94b45;
+  --color-brand-accent-red-light: #fcebea;
+  --color-brand-accent-red-dark: #ad302c;
+
+  /* NEUTRAL COLOURS */
+
+  --color-brand-neutral-50: #f8fafc;
+  --color-brand-neutral-100: #f1f5f9;
+  --color-brand-neutral-200: #e2e8f0;
+  --color-brand-neutral-300: #cbd5e1;
+  --color-brand-neutral-400: #94a3b8;
+  --color-brand-neutral-500: #64748b;
+  --color-brand-neutral-600: #475569;
+  --color-brand-neutral-700: #334155;
+  --color-brand-neutral-800: #1e293b;
+  --color-brand-neutral-900: #0f172a;
+
+  /* TYPOGRAPHY */
+
+  --font-heading: "Manrope", sans-serif;
+  --font-body: "Inter", sans-serif;
 }
 
-body {
-  margin: 0;
-  color: #0f172a;
-  background-color: #ffffff;
+/* =========================================
+   GLOBAL DESIGN TOKENS
+========================================= */
+
+:root {
+  color-scheme: light;
+
+  --sc-blue: #168bcb;
+  --sc-blue-dark: #086092;
+  --sc-blue-light: #eff8fd;
+
+  --sc-green: #26965a;
+  --sc-green-dark: #19613c;
+  --sc-green-light: #eff9f2;
+
+  --sc-orange: #f39a32;
+  --sc-orange-dark: #c87919;
+  --sc-orange-light: #fff3e3;
+
+  --sc-red: #d94b45;
+  --sc-red-dark: #ad302c;
+  --sc-red-light: #fcebea;
+
+  --sc-white: #ffffff;
+  --sc-surface: #f8fafc;
+  --sc-surface-muted: #f1f5f9;
+
+  --sc-text: #0f172a;
+  --sc-text-muted: #64748b;
+  --sc-border: #e2e8f0;
+
+  --sc-font-heading: "Manrope", sans-serif;
+  --sc-font-body: "Inter", sans-serif;
+
+  --sc-container: 1240px;
+  --sc-container-wide: 1440px;
+
+  --sc-section-space: 96px;
+  --sc-section-space-mobile: 64px;
+
+  --sc-radius-sm: 8px;
+  --sc-radius-md: 14px;
+  --sc-radius-lg: 20px;
+  --sc-radius-xl: 28px;
+  --sc-radius-full: 9999px;
+
+  --sc-shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+  --sc-shadow-md: 0 12px 32px rgba(15, 23, 42, 0.08);
+  --sc-shadow-lg: 0 20px 48px rgba(15, 23, 42, 0.12);
+
+  --sc-transition-fast: 150ms ease;
+  --sc-transition: 200ms ease;
+  --sc-transition-slow: 350ms ease;
+}
+
+/* =========================================
+   GLOBAL RESET AND BASE STYLES
+   IMPORTANT:
+   These belong in Tailwind's base layer.
+   Tailwind utilities must be able to override
+   default typography and colours.
+========================================= */
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 90px;
+  }
+
+  body {
+    margin: 0;
+    min-width: 320px;
+    color: var(--sc-text);
+    background-color: var(--sc-white);
+    font-family: var(--sc-font-body), Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  button,
+  input,
+  textarea,
+  select {
+    font: inherit;
+  }
+
+  button,
+  a {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  img,
+  video {
+    display: block;
+    max-width: 100%;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    margin-top: 0;
+    color: var(--sc-text);
+    font-family: var(--sc-font-heading), Arial, sans-serif;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.035em;
+  }
+
+  h1 {
+    font-size: clamp(2.125rem, 5vw, 3rem);
+    font-weight: 800;
+  }
+
+  h2 {
+    font-size: clamp(1.75rem, 4vw, 2.25rem);
+    font-weight: 700;
+  }
+
+  h3 {
+    font-size: clamp(1.3125rem, 3vw, 1.5rem);
+    font-weight: 700;
+  }
+
+  p {
+    margin-top: 0;
+  }
+
+  small {
+    font-size: 0.8125rem;
+  }
+
+  ::selection {
+    color: #ffffff;
+    background: var(--sc-blue-dark);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--sc-blue);
+    outline-offset: 3px;
+  }
+}
+
+/* =========================================
+   SHARED DESIGN UTILITIES
+========================================= */
+
+.sc-container {
+  width: min(100% - 40px, var(--sc-container));
+  margin-inline: auto;
+}
+
+.sc-container-wide {
+  width: min(100% - 40px, var(--sc-container-wide));
+  margin-inline: auto;
+}
+
+.sc-section {
+  padding-block: var(--sc-section-space);
+}
+
+.sc-section-compact {
+  padding-block: 64px;
+}
+
+/* Reusable surface */
+
+.sc-card {
+  border: 1px solid var(--sc-border);
+  border-radius: var(--sc-radius-lg);
+  background: var(--sc-white);
+  box-shadow: var(--sc-shadow-sm);
+  transition:
+    transform var(--sc-transition),
+    box-shadow var(--sc-transition),
+    border-color var(--sc-transition);
+}
+
+.sc-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--sc-shadow-md);
+}
+
+/* Reusable eyebrow */
+
+.sc-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--sc-green-dark);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.sc-eyebrow::before {
+  width: 22px;
+  height: 2px;
+  border-radius: 999px;
+  background: var(--sc-orange);
+  content: "";
+}
+
+/* Reusable button interaction */
+
+.sc-interactive {
+  transition:
+    transform var(--sc-transition),
+    box-shadow var(--sc-transition),
+    background-color var(--sc-transition),
+    border-color var(--sc-transition);
+}
+
+.sc-interactive:hover {
+  transform: translateY(-2px);
+}
+
+.sc-interactive:active {
+  transform: translateY(0);
+}
+
+/* Brand accent helpers */
+
+.sc-accent-orange {
+  color: var(--sc-orange-dark);
+}
+
+.sc-accent-red {
+  color: var(--sc-red);
+}
+
+.sc-accent-orange-bg {
+  background-color: var(--sc-orange-light);
+}
+
+.sc-accent-red-bg {
+  background-color: var(--sc-red-light);
+}
+
+/* =========================================
+   PUBLIC WEBSITE DESIGN FOUNDATION
+========================================= */
+
+.public-site {
+  color: var(--sc-text);
+  background: var(--sc-white);
+  font-family: var(--sc-font-body), Arial, sans-serif;
+}
+
+.public-site h1,
+.public-site h2,
+.public-site h3,
+.public-site h4,
+.public-site h5,
+.public-site h6 {
+  font-family: var(--sc-font-heading), Arial, sans-serif;
+}
+
+.public-site h1 {
+  font-weight: 800;
+}
+
+.public-site h2,
+.public-site h3,
+.public-site h4,
+.public-site h5,
+.public-site h6 {
+  font-weight: 700;
+}
+
+.public-site p {
+  margin-top: 0;
+}
+
+.public-site a {
+  transition:
+    color var(--sc-transition),
+    background-color var(--sc-transition),
+    border-color var(--sc-transition);
+}
+
+/* Public section label accents */
+
+.public-site .section-label {
+  color: var(--sc-green-dark);
+}
+
+/* =========================================
+   RESPONSIVE DESIGN
+========================================= */
+
+@media (max-width: 768px) {
+  :root {
+    --sc-section-space: var(--sc-section-space-mobile);
+  }
+
+  body {
+    font-size: 15px;
+  }
+
+  .sc-container,
+  .sc-container-wide {
+    width: min(100% - 32px, var(--sc-container));
+  }
+
+  .sc-section {
+    padding-block: var(--sc-section-space-mobile);
+  }
+
+  .sc-section-compact {
+    padding-block: 48px;
+  }
+}
+
+/* =========================================
+   MOTION PREFERENCES
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .sc-card:hover,
+  .sc-interactive:hover,
+  .sc-interactive:active {
+    transform: none;
+  }
 }

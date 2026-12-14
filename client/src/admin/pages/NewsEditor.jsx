@@ -57,14 +57,6 @@ function createSlug(value) {
     .replace(/^-|-$/g, '');
 }
 
-const statusLabels = {
-  published: 'Published',
-  draft: 'Draft',
-  in_review: 'In Review',
-  changes_requested: 'Changes Requested',
-  archived: 'Archived',
-};
-
 const EDITORIAL_ROLES = ['super_admin', 'admin', 'editor'];
 
 function ToolbarButton({ onClick, active, disabled, title, children }) {
@@ -109,7 +101,10 @@ function EditorToolbar({ editor }) {
         throw new Error('Unsupported link protocol.');
       }
 
-      editor.chain().focus().extendMarkRange('link')
+      editor
+        .chain()
+        .focus()
+        .extendMarkRange('link')
         .setLink({ href: parsed.href, target: '_blank' })
         .run();
     } catch {
@@ -228,7 +223,6 @@ export default function NewsEditor() {
   const [slug, setSlug] = useState('');
   const [excerpt, setExcerpt] = useState('');
   const [featuredImage, setFeaturedImage] = useState(null);
-  const [articleStatus, setArticleStatus] = useState('draft');
 
   const [mediaItems, setMediaItems] = useState([]);
   const [mediaLoading, setMediaLoading] = useState(false);
@@ -274,8 +268,8 @@ export default function NewsEditor() {
   });
 
   useEffect(() => {
-    if (!isEditing) {
-      setLoading(false);
+    if (!isEditing || !editor) {
+      if (!isEditing) setLoading(false);
       return;
     }
 
@@ -284,6 +278,7 @@ export default function NewsEditor() {
     async function loadArticle() {
       try {
         setError('');
+
         const article = await getNewsArticle(id);
 
         if (!active) return;
@@ -292,22 +287,25 @@ export default function NewsEditor() {
         setSlug(article.slug || '');
         setExcerpt(article.excerpt || '');
         setSlugManuallyEdited(true);
-        setArticleStatus(article.status || 'draft');
+
+        editor.commands.setContent(article.body || '');
 
         if (article.featured_image_id) {
           const records = await getMediaItems();
+
+          if (!active) return;
+
           const image = records.find(
             (item) => item.id === article.featured_image_id
           );
 
           if (image) {
             const url = await getMediaUrl(image);
-            if (active) setFeaturedImage({ ...image, url });
-          }
-        }
 
-        if (active && editor) {
-          editor.commands.setContent(article.body || '');
+            if (active) {
+              setFeaturedImage({ ...image, url });
+            }
+          }
         }
       } catch (loadError) {
         if (active) {
@@ -368,11 +366,15 @@ export default function NewsEditor() {
     if (mediaPurpose === 'featured') {
       setFeaturedImage(media);
     } else if (editor) {
-      editor.chain().focus().setImage({
-        src: media.url,
-        alt: media.alt_text || media.original_name || '',
-        title: media.caption || '',
-      }).run();
+      editor
+        .chain()
+        .focus()
+        .setImage({
+          src: media.url,
+          alt: media.alt_text || media.original_name || '',
+          title: media.caption || '',
+        })
+        .run();
     }
 
     setShowMediaPicker(false);
@@ -405,13 +407,18 @@ export default function NewsEditor() {
       if (mediaPurpose === 'featured') {
         setFeaturedImage(media);
       } else {
-        editor?.chain().focus().setImage({
-          src: url,
-          alt: media.alt_text || media.original_name || '',
-        }).run();
+        editor
+          ?.chain()
+          .focus()
+          .setImage({
+            src: url,
+            alt: media.alt_text || media.original_name || '',
+          })
+          .run();
       }
 
       setSuccess('Image uploaded and published successfully.');
+
       await loadPublicMedia();
     } catch (uploadError) {
       setError(uploadError.message || 'Image upload failed.');
@@ -431,78 +438,79 @@ export default function NewsEditor() {
     if (!title.trim()) return 'Please enter an article title.';
     if (!slug.trim()) return 'Please enter a URL slug.';
     if (!editor?.getText().trim()) return 'Please write the article content.';
+
     return '';
   };
 
-  
-const saveArticle = async (action = 'draft') => {
-  const validationError = validateForm();
+  const saveArticle = async (action = 'draft') => {
+    const validationError = validateForm();
 
-  if (validationError) {
-    setError(validationError);
-    return;
-  }
-
-  if (!user?.id) {
-    setError('Your session has expired. Please sign in again.');
-    return;
-  }
-
-  if (action === 'publish' && !EDITORIAL_ROLES.includes(role)) {
-    setError('You do not have permission to publish articles.');
-    return;
-  }
-
-  setSaving(true);
-  setError('');
-  setSuccess('');
-
-  const articleData = {
-    title: title.trim(),
-    slug: slug.trim(),
-    excerpt: excerpt.trim(),
-    body: editor.getHTML(),
-    featured_image_id: featuredImage?.id || null,
-  };
-
-  try {
-    let savedArticle;
-
-    if (isEditing) {
-      savedArticle = await updateNewsArticle(id, articleData);
-    } else {
-      savedArticle = await createNewsArticle(articleData);
+    if (validationError) {
+      setError(validationError);
+      return;
     }
 
-    if (action === 'review') {
-      savedArticle = await submitNewsArticleForReview(savedArticle.id);
-      setArticleStatus('in_review');
-    } else if (action === 'publish') {
-      savedArticle = await publishNewsArticle(savedArticle.id);
-      setArticleStatus('published');
-    } else {
-      setArticleStatus(savedArticle.status || 'draft');
+    if (!user?.id) {
+      setError('Your session has expired. Please sign in again.');
+      return;
     }
 
-    const messages = {
-      draft: 'Article saved as a draft.',
-      review: 'Article submitted for review successfully.',
-      publish: 'Article published successfully!',
+    if (!['draft', 'review', 'publish'].includes(action)) {
+      setError('Invalid publishing action.');
+      return;
+    }
+
+    if (action === 'publish' && !canPublishMedia) {
+      setError('You do not have permission to publish articles.');
+      return;
+    }
+
+    setSaving(true);
+    setError('');
+    setSuccess('');
+
+    const articleData = {
+      title: title.trim(),
+      slug: slug.trim(),
+      excerpt: excerpt.trim(),
+      body: editor.getHTML(),
+      featured_image_id: featuredImage?.id || null,
     };
 
-    setSuccess(messages[action]);
+    try {
+      let savedArticle;
 
-    if (savedArticle?.id) {
-      window.setTimeout(() => {
-        navigate('/admin/news');
-      }, 1200);
+      if (isEditing) {
+        savedArticle = await updateNewsArticle(id, articleData);
+      } else {
+        savedArticle = await createNewsArticle(articleData);
+      }
+
+      if (action === 'review') {
+        savedArticle = await submitNewsArticleForReview(savedArticle.id);
+      } else if (action === 'publish') {
+        savedArticle = await publishNewsArticle(savedArticle.id);
+      }
+
+      const messages = {
+        draft: 'Article saved as a draft.',
+        review: 'Article submitted for review successfully.',
+        publish: 'Article published successfully!',
+      };
+
+      setSuccess(messages[action]);
+
+      if (savedArticle?.id) {
+        window.setTimeout(() => {
+          navigate('/admin/news');
+        }, 1200);
+      }
+    } catch (saveError) {
+      setError(saveError.message || 'Unable to save this article.');
+    } finally {
+      setSaving(false);
     }
-  } catch (saveError) {
-    setError(saveError.message || 'Unable to save this article.');
-  } finally {
-    setSaving(false);
-  }
-};
+  };
 
   if (loading) {
     return (
@@ -529,53 +537,49 @@ const saveArticle = async (action = 'draft') => {
           </button>
 
           <p className="admin-eyebrow">CONTENT MANAGEMENT</p>
+
           <h1>{isEditing ? 'Edit Article' : 'Create Article'}</h1>
+
           <p>
             Write, format and prepare stories for Safe Community Kenya.
           </p>
         </div>
 
-        
-<div className="news-editor-header-actions">
-  <button
-    type="button"
-    className="admin-secondary-button"
-    onClick={() => saveArticle('draft')}
-    disabled={saving}
-  >
-    <Save size={17} />
-    Save Draft
-  </button>
+        <div className="news-editor-header-actions">
+          <button
+            type="button"
+            className="admin-secondary-button"
+            onClick={() => saveArticle('draft')}
+            disabled={saving}
+          >
+            <Save size={17} />
+            Save Draft
+          </button>
 
-  {canPublishMedia ? (
-    <button
-      type="button"
-      className="admin-primary-button"
-      onClick={() => saveArticle('publish')}
-      disabled={saving}
-    >
-      <CheckCircle size={17} />
-      Publish Article
-    </button>
-  ) : (
-    <button
-      type="button"
-      className="admin-primary-button"
-      onClick={() => saveArticle('review')}
-      disabled={saving}
-    >
-      <Send size={17} />
-      Submit for Review
-    </button>
-  )}
-</div>
+          <button
+            type="button"
+            className="admin-primary-button"
+            onClick={() =>
+              saveArticle(canPublishMedia ? 'publish' : 'review')
+            }
+            disabled={saving}
+          >
+            {canPublishMedia ? (
+              <CheckCircle size={17} />
+            ) : (
+              <Send size={17} />
+            )}
 
+            {canPublishMedia ? 'Publish Article' : 'Submit for Review'}
+          </button>
+        </div>
       </div>
 
       {error && (
         <div className="news-editor-feedback error" role="alert">
           <AlertCircle size={18} />
           <span>{error}</span>
+
           <button type="button" onClick={() => setError('')}>
             <X size={16} />
           </button>
@@ -593,6 +597,7 @@ const saveArticle = async (action = 'draft') => {
         <main className="admin-panel news-editor-main">
           <div className="news-editor-field">
             <label htmlFor="article-title">Article title *</label>
+
             <input
               id="article-title"
               type="text"
@@ -605,6 +610,7 @@ const saveArticle = async (action = 'draft') => {
 
           <div className="news-editor-field">
             <label htmlFor="article-slug">URL slug *</label>
+
             <input
               id="article-slug"
               type="text"
@@ -615,6 +621,7 @@ const saveArticle = async (action = 'draft') => {
               }}
               placeholder="article-url-slug"
             />
+
             <small>
               Website address: /news/{slug || 'your-article-slug'}
             </small>
@@ -622,6 +629,7 @@ const saveArticle = async (action = 'draft') => {
 
           <div className="news-editor-field">
             <label htmlFor="article-excerpt">Article excerpt</label>
+
             <textarea
               id="article-excerpt"
               value={excerpt}
@@ -630,6 +638,7 @@ const saveArticle = async (action = 'draft') => {
               rows={3}
               maxLength={350}
             />
+
             <small>{excerpt.length}/350 characters</small>
           </div>
 
@@ -648,6 +657,7 @@ const saveArticle = async (action = 'draft') => {
             </div>
 
             <EditorToolbar editor={editor} />
+
             <EditorContent editor={editor} />
           </div>
         </main>
@@ -655,6 +665,7 @@ const saveArticle = async (action = 'draft') => {
         <aside className="news-editor-sidebar">
           <section className="admin-panel">
             <h3>Featured Image</h3>
+
             <p className="news-sidebar-description">
               Choose the main image displayed with your article.
             </p>
@@ -665,6 +676,7 @@ const saveArticle = async (action = 'draft') => {
                   src={featuredImage.url}
                   alt={featuredImage.alt_text || 'Featured image'}
                 />
+
                 <button
                   type="button"
                   onClick={() => setFeaturedImage(null)}
@@ -697,6 +709,7 @@ const saveArticle = async (action = 'draft') => {
                   hidden
                   onChange={handleImageUpload}
                 />
+
                 <UploadIcon />
                 Upload and Publish Image
               </label>
@@ -709,8 +722,11 @@ const saveArticle = async (action = 'draft') => {
 
           <section className="admin-panel news-editor-publishing">
             <h3>Publishing</h3>
+
             <p className="news-sidebar-description">
-              Save your work as a draft or send it to the editorial team for review.
+              {canPublishMedia
+                ? 'Save your work as a draft or publish it when it is ready.'
+                : 'Save your work as a draft or send it to the editorial team for review.'}
             </p>
 
             <div className="news-workflow-status">
@@ -721,11 +737,18 @@ const saveArticle = async (action = 'draft') => {
             <button
               type="button"
               className="admin-primary-button news-sidebar-submit"
-              onClick={() => saveArticle(true)}
+              onClick={() =>
+                saveArticle(canPublishMedia ? 'publish' : 'review')
+              }
               disabled={saving}
             >
-              <Send size={17} />
-              Submit for Review
+              {canPublishMedia ? (
+                <CheckCircle size={17} />
+              ) : (
+                <Send size={17} />
+              )}
+
+              {canPublishMedia ? 'Publish Article' : 'Submit for Review'}
             </button>
           </section>
         </aside>
@@ -749,9 +772,15 @@ const saveArticle = async (action = 'draft') => {
             <div className="news-media-modal-heading">
               <div>
                 <h2 id="media-picker-title">
-                  Choose {mediaPurpose === 'featured' ? 'Featured Image' : 'Inline Image'}
+                  Choose{' '}
+                  {mediaPurpose === 'featured'
+                    ? 'Featured Image'
+                    : 'Inline Image'}
                 </h2>
-                <p>Select an image already published to the public library.</p>
+
+                <p>
+                  Select an image already published to the public library.
+                </p>
               </div>
 
               <button
@@ -781,16 +810,22 @@ const saveArticle = async (action = 'draft') => {
                       src={media.url}
                       alt={media.alt_text || media.original_name || ''}
                     />
-                    <span>{media.original_name || media.file_name}</span>
+
+                    <span>
+                      {media.original_name || media.file_name}
+                    </span>
                   </button>
                 ))}
               </div>
             ) : (
               <div className="news-media-modal-empty">
                 <ImagePlus size={28} />
+
                 <strong>No published images available</strong>
+
                 <span>
-                  Upload an image in Media Library and ask an editor to publish it.
+                  Upload an image in Media Library and ask an editor to publish
+                  it.
                 </span>
               </div>
             )}

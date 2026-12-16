@@ -42,10 +42,8 @@ export async function getNewsArticle(id) {
   return data;
 }
 
-
 /**
  * Public website: retrieve published articles only.
- * Never expose drafts, articles under review or archived content.
  */
 export async function getPublishedNewsArticles() {
   const { data, error } = await supabase
@@ -59,6 +57,27 @@ export async function getPublishedNewsArticles() {
   return data ?? [];
 }
 
+/**
+ * Public website: retrieve one published article using its URL slug.
+ * Drafts, articles under review and archived content remain inaccessible.
+ */
+export async function getPublishedNewsArticleBySlug(slug) {
+  const { data, error } = await supabase
+    .from('news_posts')
+    .select(ARTICLE_FIELDS)
+    .eq('slug', slug)
+    .eq('status', 'published')
+    .not('published_at', 'is', null)
+    .maybeSingle();
+
+  handleError(error, 'Unable to load this article.');
+
+  if (!data) {
+    throw new Error('This article could not be found or is no longer available.');
+  }
+
+  return data;
+}
 
 // Always create as draft first because of the contributor INSERT policy.
 export async function createNewsArticle(article) {
@@ -104,7 +123,6 @@ export async function updateNewsArticle(id, article) {
     updated_at: new Date().toISOString(),
   };
 
-  // Only update status when the editor explicitly supplies one.
   if (article.status) {
     payload.status = article.status;
   }

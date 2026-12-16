@@ -1559,8 +1559,9 @@
 }
 
 .gallery-album-card {
+  position: relative;
   min-width: 0;
-  overflow: hidden;
+  overflow: visible;
   border: 1px solid var(--admin-border);
   border-radius: 12px;
   background: #fff;
@@ -5356,5 +5357,351 @@
   .news-editor-main,
   .news-editor-sidebar .admin-panel {
     padding: 16px;
+  }
+}
+
+
+/* GALLERY FUNCTIONALITY */
+
+.gallery-notification {
+  position: fixed;
+  top: 24px;
+  right: 24px;
+  z-index: 1100;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 18px;
+  background: #eaf7ef;
+  color: #176b3a;
+  border: 1px solid #c6e9d2;
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+  font-size: 13px;
+}
+
+.gallery-notification button {
+  border: none;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  display: flex;
+  margin-left: 8px;
+}
+
+.gallery-album-title-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.gallery-album-cover {
+  width: 100%;
+  min-height: 170px;
+  border: none;
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.gallery-album-cover img {
+  width: 100%;
+  height: 100%;
+  min-height: 170px;
+  object-fit: cover;
+  position: absolute;
+  inset: 0;
+}
+
+.gallery-album-cover > svg {
+  position: relative;
+  z-index: 1;
+}
+
+.gallery-photo-count {
+  z-index: 2;
+}
+
+.gallery-menu-wrapper {
+  position: relative;
+  flex-shrink: 0;
+  z-index: 5;
+}
+
+.gallery-album-menu {
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  color: inherit;
+  padding: 6px;
+  border-radius: 6px;
+}
+
+.gallery-album-menu:hover {
+  background: rgba(0, 0, 0, 0.06);
+}
+
+.gallery-dropdown button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 10px;
+  border: none;
+  background: transparent;
+  text-align: left;
+  border-radius: 6px;
+  font-size: 12px;
+  cursor: pointer;
+  color: #374151;
+}
+
+.gallery-dropdown button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 10px;
+  border: none;
+  background: transparent;
+  text-align: left;
+  border-radius: 6px;
+  font-size: 12px;
+  cursor: pointer;
+  color: #374151;
+}
+
+.gallery-dropdown button:hover {
+  background: #f3f4f6;
+}
+
+.gallery-dropdown button.danger {
+  color: #dc2626;
+}
+
+.gallery-dropdown button.danger:hover {
+  background: #fef2f2;
+}
+.gallery-status {
+  display: inline-flex;
+  width: fit-content;
+  align-items: center;
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  background: #f3f4f6;
+  color: #64748b;
+}
+
+.gallery-status.published {
+  background: #e9f7ee;
+  color: #16803d;
+}
+
+.gallery-status.draft {
+  background: #fff4e5;
+  color: #a45a08;
+}
+
+.gallery-back-button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 18px;
+  padding: 7px 0;
+  border: none;
+  background: transparent;
+  color: #287c8e;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.gallery-photo-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 20px;
+}
+
+.gallery-photo-card {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.gallery-photo-card > img {
+  width: 100%;
+  height: 175px;
+  object-fit: cover;
+  display: block;
+}
+
+.gallery-photo-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px;
+  font-size: 11px;
+}
+
+.gallery-photo-actions span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.gallery-photo-actions button {
+  border: none;
+  background: transparent;
+  color: #dc2626;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.gallery-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1050;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(3px);
+}
+
+.gallery-modal {
+  width: 100%;
+  max-width: 510px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: #fff;
+  border-radius: 14px;
+  padding: 25px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+}
+
+.gallery-modal-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 15px;
+  margin-bottom: 24px;
+}
+
+.gallery-modal-heading h2 {
+  margin: 0 0 7px;
+  font-size: 20px;
+  color: #172b3a;
+}
+
+.gallery-modal-heading p {
+  margin: 0;
+  font-size: 12px;
+  color: #718096;
+}
+
+.gallery-modal-heading > button {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: #64748b;
+}
+
+.gallery-modal form {
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+}
+
+.gallery-modal form label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #344054;
+}
+
+.gallery-modal form input,
+.gallery-modal form select,
+.gallery-modal form textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 11px 12px;
+  border: 1px solid #dce2e8;
+  border-radius: 7px;
+  background: #fff;
+  color: #263746;
+  font-family: inherit;
+  font-size: 13px;
+  outline: none;
+}
+
+.gallery-modal form input:focus,
+.gallery-modal form select:focus,
+.gallery-modal form textarea:focus {
+  border-color: #287c8e;
+  box-shadow: 0 0 0 3px rgba(40, 124, 142, 0.1);
+}
+
+.gallery-modal form textarea {
+  resize: vertical;
+}
+
+.gallery-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.gallery-cancel-button {
+  padding: 10px 16px;
+  background: #f3f4f6;
+  color: #475569;
+  border: none;
+  border-radius: 7px;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.gallery-modal-actions .admin-primary-button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+@media (max-width: 900px) {
+  .gallery-photo-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .gallery-photo-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .gallery-photo-card > img {
+    height: 135px;
+  }
+
+  .gallery-modal {
+    padding: 19px;
+  }
+
+  .gallery-notification {
+    left: 15px;
+    right: 15px;
+    top: 15px;
   }
 }

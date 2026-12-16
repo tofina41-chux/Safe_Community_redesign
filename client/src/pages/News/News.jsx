@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 
 import {
   ArrowUpRight,
@@ -87,6 +88,12 @@ function formatDate(date) {
   });
 }
 
+function getArticleUrl(article) {
+  return article?.slug
+    ? `/news/${encodeURIComponent(article.slug)}`
+    : null;
+}
+
 function NewsCategoryCard({ item }) {
   const Icon = item.icon;
   const style = categoryThemes[item.theme] || categoryThemes.blue;
@@ -138,13 +145,19 @@ function NewsCategoryCard({ item }) {
 }
 
 function ArticleImage({ article, media, featured = false }) {
-  if (media?.public_url) {
+  const [failedUrl, setFailedUrl] = useState('');
+
+  const imageUrl = media?.public_url;
+  const showImage = imageUrl && failedUrl !== imageUrl;
+
+  if (showImage) {
     return (
       <img
-        src={media.public_url}
-        alt={media.alt_text || article.title}
+        src={imageUrl}
+        alt={media?.alt_text || article.title}
         className="h-full w-full object-cover"
         loading="lazy"
+        onError={() => setFailedUrl(imageUrl)}
       />
     );
   }
@@ -169,25 +182,42 @@ function ArticleImage({ article, media, featured = false }) {
 }
 
 function ArticleCard({ article, media }) {
+  const articleUrl = getArticleUrl(article);
+
   return (
-    <article className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg">
-      <div className="h-52 overflow-hidden">
+    <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg">
+      <div className="h-52 shrink-0 overflow-hidden bg-slate-100">
         <ArticleImage article={article} media={media} />
       </div>
 
-      <div className="p-6">
+      <div className="flex flex-1 flex-col p-6">
         <p className="inline-flex items-center gap-2 text-xs font-semibold text-brand-primary-700">
           <CalendarDays size={14} />
           {formatDate(article.published_at)}
         </p>
 
-        <h3 className="mt-4 font-heading text-xl font-bold leading-snug text-slate-950">
+        <h3 className="mt-4 line-clamp-2 font-heading text-xl font-bold leading-snug text-slate-950">
           {article.title}
         </h3>
 
-        <p className="mt-3 text-sm leading-7 text-slate-600">
+        <p className="mt-3 line-clamp-3 flex-1 text-sm leading-7 text-slate-600">
           {article.excerpt || 'Discover this update from Safe Community Kenya.'}
         </p>
+
+        {articleUrl ? (
+          <Link
+            to={articleUrl}
+            className="mt-6 inline-flex w-fit items-center gap-2 border-b-2 border-brand-primary-500 pb-1 text-sm font-bold text-brand-primary-700 transition hover:gap-3 hover:text-brand-secondary-700"
+            aria-label={`Read more: ${article.title}`}
+          >
+            Read full story
+            <ArrowUpRight size={17} />
+          </Link>
+        ) : (
+          <p className="mt-6 text-xs text-slate-400">
+            Article link unavailable
+          </p>
+        )}
       </div>
     </article>
   );
@@ -257,6 +287,7 @@ export default function News() {
 
   const latestArticle = articles[0];
   const remainingArticles = articles.slice(1);
+  const latestArticleUrl = getArticleUrl(latestArticle);
 
   return (
     <div className="public-news overflow-hidden">
@@ -267,12 +298,9 @@ export default function News() {
           backgroundImage: "url('/images/news.jpg')",
         }}
       >
-        {/* Dark overlays */}
         <div className="absolute inset-0 -z-10 bg-gradient-to-r from-slate-950 via-slate-950/80 to-slate-950/20" />
-
         <div className="absolute inset-0 -z-10 bg-gradient-to-t from-slate-950/50 via-transparent to-slate-950/20" />
 
-        {/* Hero content */}
         <div className="relative mx-auto w-full max-w-7xl px-5 pb-24 pt-20 sm:px-8 sm:pb-28 sm:pt-24">
           <div className="max-w-3xl">
             <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 py-2 text-xs font-bold uppercase tracking-wider text-white backdrop-blur-md">
@@ -313,7 +341,6 @@ export default function News() {
               </Button>
             </div>
 
-            {/* Brand colour accents */}
             <div className="mt-10 flex items-center gap-2">
               <span className="h-1.5 w-12 rounded-full bg-sky-400" />
               <span className="h-1.5 w-7 rounded-full bg-green-400" />
@@ -323,7 +350,6 @@ export default function News() {
           </div>
         </div>
 
-        {/* Curved white transition */}
         <div
           aria-hidden="true"
           className="absolute -bottom-10 left-[-10%] h-20 w-[120%] rounded-[50%] bg-white"
@@ -381,7 +407,7 @@ export default function News() {
           </div>
         ) : (
           <article className="grid overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm lg:grid-cols-[1.1fr_0.9fr]">
-            <div className="min-h-64 overflow-hidden sm:min-h-80">
+            <div className="min-h-64 overflow-hidden bg-slate-100 sm:min-h-80">
               <ArticleImage
                 article={latestArticle}
                 media={mediaById[latestArticle.featured_image_id]}
@@ -399,7 +425,7 @@ export default function News() {
                 {latestArticle.title}
               </h3>
 
-              <p className="mt-4 text-sm leading-7 text-slate-600">
+              <p className="mt-4 line-clamp-4 text-sm leading-7 text-slate-600">
                 {latestArticle.excerpt ||
                   'Read the latest update from Safe Community Kenya.'}
               </p>
@@ -408,6 +434,20 @@ export default function News() {
                 <CalendarDays size={14} />
                 {formatDate(latestArticle.published_at)}
               </div>
+
+              {latestArticleUrl ? (
+                <Link
+                  to={latestArticleUrl}
+                  className="mt-7 inline-flex w-fit items-center gap-2 rounded-lg bg-brand-primary-600 px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-brand-primary-700"
+                >
+                  Read the full article
+                  <ArrowUpRight size={17} />
+                </Link>
+              ) : (
+                <p className="mt-6 text-xs text-slate-400">
+                  Article link unavailable
+                </p>
+              )}
             </div>
           </article>
         )}

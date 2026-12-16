@@ -16,6 +16,7 @@ const News = lazy(() => import('../pages/News/News.jsx'));
 const GetInvolved = lazy(() => import('../pages/GetInvolved/GetInvolved.jsx'));
 const Donate = lazy(() => import('../pages/Donate/Donate.jsx'));
 const Contact = lazy(() => import('../pages/Contact/Contact.jsx'));
+const NewsArticle = lazy(() => import('../pages/News/NewsArticle.jsx'));
 
 // Authentication pages
 const AdminLogin = lazy(() => import('../pages/AdminLogin.jsx'));
@@ -111,6 +112,7 @@ export default function AppRoutes() {
           <Route path="/impact" element={<Impact />} />
           <Route path="/gallery" element={<Gallery />} />
           <Route path="/news" element={<News />} />
+          <Route path="/news/:slug" element={<NewsArticle />} />
           <Route path="/get-involved" element={<GetInvolved />} />
           <Route path="/donate" element={<Donate />} />
           <Route path="/contact" element={<Contact />} />

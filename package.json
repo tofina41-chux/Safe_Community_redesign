@@ -14,5 +14,8 @@
   "devDependencies": {
     "concurrently": "^10.0.7",
     "supabase": "^3.6.0"
+  },
+  "dependencies": {
+    "dompurify": "^3.5.1"
   }
 }
